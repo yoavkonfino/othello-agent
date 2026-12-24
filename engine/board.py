@@ -4,6 +4,13 @@ EMPTY = 0
 BLACK = 1
 WHITE = -1
 
+# The 8 directions, written as (row step, column step)
+DIRECTIONS = [
+    (-1, -1), (-1, 0), (-1, 1),
+    ( 0, -1),          ( 0, 1),
+    ( 1, -1), ( 1, 0), ( 1, 1),
+]
+
 
 def create_board():
     """Return the starting board: 4 discs in the middle."""
@@ -26,13 +33,6 @@ def print_board(board):
     print("  " + " ".join(str(col) for col in range(BOARD_SIZE)))
     for row in range(BOARD_SIZE):
         print(str(row) + " " + " ".join(symbols[cell] for cell in board[row]))
-
-# The 8 directions, written as (row step, column step)
-DIRECTIONS = [
-    (-1, -1), (-1, 0), (-1, 1),
-    ( 0, -1),          ( 0, 1),
-    ( 1, -1), ( 1, 0), ( 1, 1),
-]
 
 
 def is_on_board(row, col):
@@ -58,9 +58,31 @@ def flips_in_direction(board, row, col, player, d_row, d_col):
     return []
 
 
+
+def get_flips(board, row, col, player):
+    """Return ALL discs that flip if player plays at (row, col)."""
+    if board[row][col] != EMPTY:
+        return []            # the cell is taken, so nothing can flip
+
+    all_flips = []
+    for d_row, d_col in DIRECTIONS:
+        all_flips += flips_in_direction(board, row, col, player, d_row, d_col)
+    return all_flips
+
+
+def get_legal_moves(board, player):
+    """Return a list of all cells (row, col) where player can play."""
+    moves = []
+    for row in range(BOARD_SIZE):
+        for col in range(BOARD_SIZE):
+            if len(get_flips(board, row, col, player)) > 0:
+                moves.append((row, col))
+    return moves
+
+
+
 if __name__ == "__main__":
     board = create_board()
     print_board(board)
-    print(flips_in_direction(board, 2, 1, BLACK, 0, 1))    # right
-    print(flips_in_direction(board, 2, 1, BLACK, 1, 0))    # down
-    print(flips_in_direction(board, 2, 1, WHITE, 0, 1))    # right, but for white
+    print("Black:", get_legal_moves(board, BLACK))
+    print("White:", get_legal_moves(board, WHITE))
