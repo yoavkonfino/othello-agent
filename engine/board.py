@@ -58,7 +58,6 @@ def flips_in_direction(board, row, col, player, d_row, d_col):
     return []
 
 
-
 def get_flips(board, row, col, player):
     """Return ALL discs that flip if player plays at (row, col)."""
     if board[row][col] != EMPTY:
@@ -80,9 +79,33 @@ def get_legal_moves(board, player):
     return moves
 
 
+def play_move(board, row, col, player):
+    """Return a NEW board after player plays at (row, col)."""
+    flips = get_flips(board, row, col, player)
+    if len(flips) == 0:
+        raise ValueError(f"Illegal move: ({row}, {col})")
+
+    new_board = [line[:] for line in board]   # copy every row
+    new_board[row][col] = player              # put the new disc
+    for r, c in flips:
+        new_board[r][c] = player              # flip the trapped discs
+    return new_board
+
+
 
 if __name__ == "__main__":
     board = create_board()
+    print("Start:")
     print_board(board)
-    print("Black:", get_legal_moves(board, BLACK))
-    print("White:", get_legal_moves(board, WHITE))
+
+    after_black = play_move(board, 2, 1, BLACK)
+    print("Black plays (2, 1):")
+    print_board(after_black)
+    print("White can play:", get_legal_moves(after_black, WHITE))
+
+    after_white = play_move(after_black, 1, 1, WHITE)
+    print("White plays (1, 1):")
+    print_board(after_white)
+
+    print("The first board did not change:")
+    print_board(board)
