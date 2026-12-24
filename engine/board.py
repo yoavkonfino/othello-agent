@@ -59,4 +59,8 @@ def flips_in_direction(board, row, col, player, d_row, d_col):
 
 
 if __name__ == "__main__":
-    print_board(create_board())
+    board = create_board()
+    print_board(board)
+    print(flips_in_direction(board, 2, 1, BLACK, 0, 1))    # right
+    print(flips_in_direction(board, 2, 1, BLACK, 1, 0))    # down
+    print(flips_in_direction(board, 2, 1, WHITE, 0, 1))    # right, but for white
