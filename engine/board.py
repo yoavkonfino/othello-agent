@@ -27,6 +27,36 @@ def print_board(board):
     for row in range(BOARD_SIZE):
         print(str(row) + " " + " ".join(symbols[cell] for cell in board[row]))
 
+# The 8 directions, written as (row step, column step)
+DIRECTIONS = [
+    (-1, -1), (-1, 0), (-1, 1),
+    ( 0, -1),          ( 0, 1),
+    ( 1, -1), ( 1, 0), ( 1, 1),
+]
+
+
+def is_on_board(row, col):
+    """Return True if (row, col) is a real cell on the board."""
+    return 0 <= row < BOARD_SIZE and 0 <= col < BOARD_SIZE
+
+
+def flips_in_direction(board, row, col, player, d_row, d_col):
+    """Return the discs that flip in ONE direction if player plays at (row, col)."""
+    flips = []
+    r = row + d_row          # take the first step away from the new disc
+    c = col + d_col
+
+    # Keep walking while we see opponent discs, and remember them
+    while is_on_board(r, c) and board[r][c] == -player:
+        flips.append((r, c))
+        r += d_row
+        c += d_col
+
+    # We stopped. Is there one of our own discs at the end?
+    if is_on_board(r, c) and board[r][c] == player:
+        return flips
+    return []
+
 
 if __name__ == "__main__":
     print_board(create_board())
