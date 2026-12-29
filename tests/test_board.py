@@ -1,7 +1,15 @@
+import pytest
+
 from engine.board import (
-    BOARD_SIZE, BLACK, WHITE,
+    BOARD_SIZE, EMPTY, BLACK, WHITE, PASS_ACTION,
     create_board, count_discs, get_legal_moves, play_move,
+    get_legal_actions, play_action,
 )
+
+
+def create_empty_board():
+    """Return a board with no discs. The tests put their own discs on it."""
+    return [[EMPTY] * BOARD_SIZE for row in range(BOARD_SIZE)]
 
 
 def test_starting_board():
@@ -51,3 +59,28 @@ def test_move_flips_discs():
 
     # The old board must still be the starting board
     assert board == create_board()
+
+
+def test_pass_is_refused_when_player_can_move():
+    """Black has legal moves at the start, so Black is not allowed to pass."""
+    board = create_board()
+
+    assert PASS_ACTION not in get_legal_actions(board, BLACK)
+
+    # The test passes only if this code gives a ValueError
+    with pytest.raises(ValueError):
+        play_action(board, PASS_ACTION, BLACK)
+
+
+def test_pass_is_the_only_action_when_player_is_stuck():
+    """White has no legal move here, so White must pass."""
+    board = create_empty_board()
+    board[0][0] = BLACK
+    board[0][1] = WHITE
+
+    assert get_legal_actions(board, WHITE) == [PASS_ACTION]
+
+    # After the pass: the same discs, and it is Black's turn
+    new_board, next_player = play_action(board, PASS_ACTION, WHITE)
+    assert new_board == board
+    assert next_player == BLACK
