@@ -1,6 +1,6 @@
 from engine.board import (
     BOARD_SIZE, BLACK, WHITE,
-    create_board, count_discs, get_legal_moves,
+    create_board, count_discs, get_legal_moves, play_move,
 )
 
 
@@ -33,3 +33,21 @@ def test_black_first_moves():
 
     # sorted() puts both lists in the same order before we compare them
     assert sorted(get_legal_moves(board, BLACK)) == sorted(expected)
+
+
+def test_move_flips_discs():
+    """A move flips the right discs and does not change the old board."""
+    board = create_board()
+    mid = BOARD_SIZE // 2
+
+    new_board = play_move(board, mid - 1, mid - 2, BLACK)
+
+    # Build the right answer by hand: the starting board with 2 changes
+    expected = create_board()
+    expected[mid - 1][mid - 2] = BLACK   # the new disc
+    expected[mid - 1][mid - 1] = BLACK   # the white disc that flips
+
+    assert new_board == expected
+
+    # The old board must still be the starting board
+    assert board == create_board()
