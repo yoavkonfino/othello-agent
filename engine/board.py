@@ -109,6 +109,17 @@ def action_to_cell(action):
     return row, col
 
 
+def get_legal_actions(board, player):
+    """Return a list of all action numbers that player is allowed to play."""
+    actions = []
+    for row, col in get_legal_moves(board, player):
+        actions.append(cell_to_action(row, col))
+
+    if len(actions) == 0:
+        actions.append(PASS_ACTION)   # no legal move, so pass is the only choice
+    return actions
+
+
 if __name__ == "__main__":
     board = create_board()
     print("Start:")
@@ -135,3 +146,17 @@ if __name__ == "__main__":
         for col in range(BOARD_SIZE):
             assert action_to_cell(cell_to_action(row, col)) == (row, col)
     print("All cells turn into actions and back correctly")
+
+    print("Black's legal actions at the start:", get_legal_actions(board, BLACK))
+
+    # A small test board: one black disc and one white disc in the top row
+    pass_board = []
+    for row in range(BOARD_SIZE):
+        pass_board.append([EMPTY] * BOARD_SIZE)
+    pass_board[0][0] = BLACK
+    pass_board[0][1] = WHITE
+
+    print("Test board:")
+    print_board(pass_board)
+    print("Black's legal actions:", get_legal_actions(pass_board, BLACK))
+    print("White's legal actions:", get_legal_actions(pass_board, WHITE))
