@@ -1,9 +1,9 @@
 import pytest
 
 from engine.board import (
-    BOARD_SIZE, EMPTY, BLACK, WHITE, PASS_ACTION,
+    BOARD_SIZE, EMPTY, BLACK, WHITE, DRAW, PASS_ACTION,
     create_board, count_discs, get_legal_moves, play_move,
-    get_legal_actions, play_action,
+    get_legal_actions, play_action, is_game_over, get_winner,
 )
 
 
@@ -84,3 +84,50 @@ def test_pass_is_the_only_action_when_player_is_stuck():
     new_board, next_player = play_action(board, PASS_ACTION, WHITE)
     assert new_board == board
     assert next_player == BLACK
+
+
+def test_game_is_not_over_when_someone_can_move():
+    """The game continues if at least one player has a legal move."""
+    # At the start both players can move
+    assert not is_game_over(create_board())
+
+    # Here White is stuck, but Black can still play
+    board = create_empty_board()
+    board[0][0] = BLACK
+    board[0][1] = WHITE
+    assert not is_game_over(board)
+
+
+def test_black_wins():
+    """Nobody can move, and Black has more discs."""
+    last = BOARD_SIZE - 1
+    board = create_empty_board()
+    board[0][0] = BLACK
+    board[0][1] = BLACK
+    board[last][last] = WHITE
+
+    assert is_game_over(board)
+    assert get_winner(board) == BLACK
+
+
+def test_white_wins():
+    """Nobody can move, and White has more discs."""
+    last = BOARD_SIZE - 1
+    board = create_empty_board()
+    board[0][0] = WHITE
+    board[0][1] = WHITE
+    board[last][last] = BLACK
+
+    assert is_game_over(board)
+    assert get_winner(board) == WHITE
+
+
+def test_draw():
+    """Nobody can move, and both players have the same number of discs."""
+    last = BOARD_SIZE - 1
+    board = create_empty_board()
+    board[0][0] = BLACK
+    board[last][last] = WHITE
+
+    assert is_game_over(board)
+    assert get_winner(board) == DRAW
