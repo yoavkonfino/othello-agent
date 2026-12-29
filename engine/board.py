@@ -4,6 +4,9 @@ EMPTY = 0
 BLACK = 1
 WHITE = -1
 
+PASS_ACTION = BOARD_SIZE * BOARD_SIZE   # the first number after all the cells
+NUM_ACTIONS = PASS_ACTION + 1           # all the cells, plus pass
+
 # The 8 directions, written as (row step, column step)
 DIRECTIONS = [
     (-1, -1), (-1, 0), (-1, 1),
@@ -92,6 +95,19 @@ def play_move(board, row, col, player):
     return new_board
 
 
+def cell_to_action(row, col):
+    """Turn a cell (row, col) into one action number."""
+    return row * BOARD_SIZE + col
+
+
+def action_to_cell(action):
+    """Turn an action number back into a cell (row, col)."""
+    if not 0 <= action < PASS_ACTION:
+        raise ValueError(f"Action {action} is not a cell")
+    row = action // BOARD_SIZE    # how many full rows come before this cell
+    col = action % BOARD_SIZE     # how many steps into the row
+    return row, col
+
 
 if __name__ == "__main__":
     board = create_board()
@@ -109,3 +125,13 @@ if __name__ == "__main__":
 
     print("The first board did not change:")
     print_board(board)
+
+    print("Number of actions:", NUM_ACTIONS, "- pass is action", PASS_ACTION)
+    print("Cell (2, 1) is action", cell_to_action(2, 1))
+    print("Cell (1, 2) is action", cell_to_action(1, 2))
+
+    # Turn every cell into an action and back. We must get the same cell.
+    for row in range(BOARD_SIZE):
+        for col in range(BOARD_SIZE):
+            assert action_to_cell(cell_to_action(row, col)) == (row, col)
+    print("All cells turn into actions and back correctly")
