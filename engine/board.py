@@ -1,3 +1,5 @@
+import random
+
 BOARD_SIZE = 6   # the board is BOARD_SIZE x BOARD_SIZE
 
 EMPTY = 0
@@ -162,6 +164,27 @@ def get_winner(board):
     return DRAW
 
 
+def play_random_game():
+    """Play one full game with random actions. Return the final board."""
+    names = {BLACK: "Black", WHITE: "White"}
+    board = create_board()
+    player = BLACK                     # Black always starts
+    turn = 1
+
+    while not is_game_over(board):
+        action = random.choice(get_legal_actions(board, player))
+
+        if action == PASS_ACTION:
+            print(turn, names[player], "passes")
+        else:
+            print(turn, names[player], "plays", action_to_cell(action))
+
+        board, player = play_action(board, action, player)
+        turn += 1
+
+    return board
+
+
 if __name__ == "__main__":
     board = create_board()
     print("Start:")
@@ -240,3 +263,20 @@ if __name__ == "__main__":
     draw_board[last][last] = WHITE
     print("Draw board, game over:", is_game_over(draw_board))
     print("Draw:", get_winner(draw_board) == DRAW)
+
+    # One full random game, from start to end
+    print("Random game:")
+    final_board = play_random_game()
+    print("Final board:")
+    print_board(final_board)
+
+    black, white = count_discs(final_board)
+    print("Black discs:", black, "- White discs:", white)
+
+    winner = get_winner(final_board)
+    if winner == BLACK:
+        print("Black wins")
+    elif winner == WHITE:
+        print("White wins")
+    else:
+        print("It is a draw")
