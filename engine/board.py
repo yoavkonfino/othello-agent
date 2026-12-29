@@ -3,6 +3,7 @@ BOARD_SIZE = 6   # the board is BOARD_SIZE x BOARD_SIZE
 EMPTY = 0
 BLACK = 1
 WHITE = -1
+DRAW = 0         # used only as a game result: nobody won
 
 PASS_ACTION = BOARD_SIZE * BOARD_SIZE   # the first number after all the cells
 NUM_ACTIONS = PASS_ACTION + 1           # all the cells, plus pass
@@ -134,6 +135,33 @@ def play_action(board, action, player):
     return new_board, -player                     # now it is the opponent's turn
 
 
+def is_game_over(board):
+    """Return True if neither player has a legal move."""
+    black_moves = get_legal_moves(board, BLACK)
+    white_moves = get_legal_moves(board, WHITE)
+    return len(black_moves) == 0 and len(white_moves) == 0
+
+
+def count_discs(board):
+    """Return (number of black discs, number of white discs)."""
+    black = 0
+    white = 0
+    for row in board:
+        black += row.count(BLACK)
+        white += row.count(WHITE)
+    return black, white
+
+
+def get_winner(board):
+    """Return BLACK, WHITE or DRAW. Use it only when the game is over."""
+    black, white = count_discs(board)
+    if black > white:
+        return BLACK
+    if white > black:
+        return WHITE
+    return DRAW
+
+
 if __name__ == "__main__":
     board = create_board()
     print("Start:")
@@ -193,3 +221,22 @@ if __name__ == "__main__":
         print("PROBLEM: this pass should not be allowed")
     except ValueError as error:
         print("Pass was refused:", error)
+
+    # The game is not over at the start, and not over when only White is stuck
+    print("Start, game over:", is_game_over(board))
+    print("Test board, game over:", is_game_over(pass_board))
+
+    # Black played (0, 2) on the test board, so White has no discs left
+    print("After Black plays (0, 2), game over:", is_game_over(new_board))
+    print("Discs (black, white):", count_discs(new_board))
+    print("Black won:", get_winner(new_board) == BLACK)
+
+    # One disc each, in opposite corners: nobody can move, and it is a draw
+    last = BOARD_SIZE - 1
+    draw_board = []
+    for row in range(BOARD_SIZE):
+        draw_board.append([EMPTY] * BOARD_SIZE)
+    draw_board[0][0] = BLACK
+    draw_board[last][last] = WHITE
+    print("Draw board, game over:", is_game_over(draw_board))
+    print("Draw:", get_winner(draw_board) == DRAW)
