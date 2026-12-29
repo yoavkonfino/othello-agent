@@ -120,18 +120,33 @@ def get_legal_actions(board, player):
     return actions
 
 
+def play_action(board, action, player):
+    """Play any action, including pass. Return (new board, next player)."""
+    if action not in get_legal_actions(board, player):
+        raise ValueError(f"Illegal action: {action}")
+
+    if action == PASS_ACTION:
+        new_board = [line[:] for line in board]   # same discs, nothing changes
+    else:
+        row, col = action_to_cell(action)
+        new_board = play_move(board, row, col, player)
+
+    return new_board, -player                     # now it is the opponent's turn
+
+
 if __name__ == "__main__":
     board = create_board()
     print("Start:")
     print_board(board)
 
-    after_black = play_move(board, 2, 1, BLACK)
-    print("Black plays (2, 1):")
+    mid = BOARD_SIZE // 2    # so the test moves fit any board size
+    after_black = play_move(board, mid - 1, mid - 2, BLACK)
+    print("Black plays", (mid - 1, mid - 2))
     print_board(after_black)
     print("White can play:", get_legal_moves(after_black, WHITE))
 
-    after_white = play_move(after_black, 1, 1, WHITE)
-    print("White plays (1, 1):")
+    after_white = play_move(after_black, mid - 2, mid - 2, WHITE)
+    print("White plays", (mid - 2, mid - 2))
     print_board(after_white)
 
     print("The first board did not change:")
@@ -160,3 +175,21 @@ if __name__ == "__main__":
     print_board(pass_board)
     print("Black's legal actions:", get_legal_actions(pass_board, BLACK))
     print("White's legal actions:", get_legal_actions(pass_board, WHITE))
+
+    # White passes: the discs stay the same and the turn goes to Black
+    new_board, next_player = play_action(pass_board, PASS_ACTION, WHITE)
+    print("White passes. Same discs:", new_board == pass_board)
+    print("Next player is Black:", next_player == BLACK)
+
+    # Black plays a normal action: the turn goes to White
+    new_board, next_player = play_action(pass_board, cell_to_action(0, 2), BLACK)
+    print("Black plays (0, 2):")
+    print_board(new_board)
+    print("Next player is White:", next_player == WHITE)
+
+    # Black has legal moves at the start, so pass must give an error
+    try:
+        play_action(board, PASS_ACTION, BLACK)
+        print("PROBLEM: this pass should not be allowed")
+    except ValueError as error:
+        print("Pass was refused:", error)
